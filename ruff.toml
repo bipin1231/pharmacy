@@ -1,0 +1,13 @@
+line-length = 100
+target-version = "py311"
+extend-exclude = ["migrations"]
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ"]
+# E501: line wrapping is owned by `ruff format`, not the linter.
+# DJ001: nullable CharField is intentional for Invoice.idempotency_key (NULL = "no key").
+# B904: `raise ... from` is not needed when re-raising as an API error.
+ignore = ["E501", "DJ001", "B904"]
+
+[lint.per-file-ignores]
+"tests/*" = ["B"]

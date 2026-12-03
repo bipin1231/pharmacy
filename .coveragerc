@@ -1,0 +1,13 @@
+[run]
+source = apps
+branch = True
+omit =
+    */migrations/*
+    */tests/*
+    */management/*
+    apps/*/admin.py
+    apps/*/apps.py
+
+[report]
+show_missing = True
+skip_covered = False
