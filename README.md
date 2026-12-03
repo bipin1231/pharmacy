@@ -58,6 +58,48 @@ python manage.py runserver
 
 > `createsuperuser` sets the role to `SUPER_ADMIN` automatically (custom manager). `seed_demo_data` is idempotent and creates users `superadmin`, `admin_ktm`, `admin_pkr`, `staff_ktm`, `staff_pkr`, all with password `Demo-pass-123` (**demo only**).
 
+### Demo data
+
+`seed_demo_data` (run automatically by `docker compose up`) creates the following. It is idempotent: running it again adds nothing twice.
+
+**Accounts** (password for all: `Demo-pass-123`, demo only)
+
+| Username | Role | Branch |
+|---|---|---|
+| `superadmin` | Super admin | all branches |
+| `admin_ktm` | Branch admin | KTM |
+| `admin_pkr` | Branch admin | PKR |
+| `staff_ktm` | Staff | KTM |
+| `staff_pkr` | Staff | PKR |
+
+**Branches:** `KTM` Kathmandu Central, `PKR` Pokhara Lakeside.
+
+**Medicines** (7, in 4 categories)
+
+| SKU | Name | Category | Price |
+|---|---|---|---|
+| `PARA-500` | Paracetamol 500mg | Analgesics | 3.50 |
+| `IBU-400` | Ibuprofen 400mg | Analgesics | 5.25 |
+| `AMX-500` | Amoxicillin 500mg | Antibiotics | 12.00 |
+| `AZI-250` | Azithromycin 250mg | Antibiotics | 18.75 |
+| `VITC-1000` | Vitamin C 1000mg | Vitamins | 8.40 |
+| `VITD-60K` | Vitamin D3 60000 IU | Vitamins | 22.10 |
+| `OMEP-20` | Omeprazole 20mg | Antacids | 6.90 |
+
+**Stock:** the same 9 batches in each branch (18 in total), named like `PARA-500-KTM-A`, each received through the normal service so it has a ledger entry. Cost is 60% of price. Expiry is counted from the day you seed.
+
+| SKU | Batch | Expires in | Quantity | Good for trying |
+|---|---|---|---|---|
+| `PARA-500` | A / B | 20 / 240 days | 40 / 200 | oldest-expiry-first selling across two batches |
+| `IBU-400` | A | 300 days | 120 | |
+| `AMX-500` | A / B | 25 / 180 days | 8 / 30 | near-expiry batch, and a sale larger than batch A |
+| `AZI-250` | A | 365 days | 60 | |
+| `VITC-1000` | A | 400 days | 90 | |
+| `VITD-60K` | A | 12 days | 6 | expiring soon and low stock |
+| `OMEP-20` | A | 150 days | 75 | |
+
+No invoices are seeded, and no expired stock either (the API refuses to receive it).
+
 ### Environment variables
 
 | Variable | Description | Default |
@@ -220,7 +262,3 @@ Database-level guarantees (in addition to application checks):
 * Branch Admins manage only Staff; they see only Staff who share one of their branches. When they edit a user's branches, memberships outside their own branches are preserved.
 * Stock cannot be received with a past expiry date, so already-expired stock can only arise through the passage of time.
 * Medicines have a single global price; discount and tax are invoice-level absolute amounts.
-
-## Not included / next steps
-
-Returns and partial refunds, purchase orders and suppliers, reporting and dashboards, per-line discounts and tax rates, rate limiting and audit logging of reads, an async low-stock/expiry alert job, receipt printing, and browser-level (end-to-end) tests of the web app in CI.
