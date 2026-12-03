@@ -53,4 +53,12 @@ class AdminWriteElseRead(BasePermission):
             return False
         if request.method in SAFE_METHODS:
             return True
-        return role in (Role.SUPER_ADMIN, Role.BRANCH_ADMIN)
+        if role in (Role.SUPER_ADMIN, Role.BRANCH_ADMIN):
+            return True
+        # Let branch scoping return 404 for foreign batches before denying staff.
+        return role == Role.STAFF and getattr(view, "action", None) == "adjust"
+
+    def has_object_permission(self, request, view, obj):
+        if request.method in SAFE_METHODS:
+            return True
+        return _role(request) in (Role.SUPER_ADMIN, Role.BRANCH_ADMIN)

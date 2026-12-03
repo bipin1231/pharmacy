@@ -31,6 +31,8 @@ def frontend(request, path=""):
         response = serve(request, path or "index.html", document_root=settings.FRONTEND_DIR)
     except SuspiciousFileOperation as exc:  # path traversal attempt: indistinguishable from "missing"
         raise Http404("Not found.") from exc
+    if path.lower().endswith(".ttf"):
+        response["Content-Type"] = "font/ttf"
     # ES modules are not fingerprinted, so make browsers revalidate (cheap: Last-Modified -> 304)
     # instead of running yesterday's code against today's API.
     response["Cache-Control"] = "no-cache"
